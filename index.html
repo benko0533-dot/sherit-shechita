@@ -27,7 +27,7 @@
   h3 { margin:0 0 6px; font-size:17px; color:var(--main); }
   .sub { font-size:14px; color:#666; }
   .status { margin-top:8px; font-size:14px; font-weight:bold; }
-  .status.ok { color:var(--ok); } .status.bad { color:var(--err); }
+  .status.ok { color:var(--ok); } .status.bad { color:var(--err); } .status.part { color:#8a5a00; }
   button, .btn { display:block; width:100%; padding:14px; font-size:18px; font-weight:bold; border:0; border-radius:10px; background:var(--main); color:#fff; cursor:pointer; text-align:center; text-decoration:none; margin-top:10px; }
   button:disabled { opacity:.5; }
   .btn.wa { background:#25d366; }
@@ -251,10 +251,13 @@ function check() {
   cs.forEach((c, i) => {
     const sum = val('r' + i + '_chalak') + val('r' + i + '_kasher') + val('r' + i + '_taref');
     const st = $('st' + i);
-    const ok = sum === c;
-    st.className = 'status ' + (ok ? 'ok' : 'bad');
-    st.textContent = ok ? '✔ תואם' : 'הוזנו ' + sum + ' מתוך ' + c + (sum < c ? ' (חסר ' + (c - sum) + ')' : ' (עודף ' + (sum - c) + ')');
-    if (!ok) errs.push(1);
+    // חלוקה חסרה מותרת (לא חייבים למלא חלק / כשר / טרף). רק עודף חוסם שמירה.
+    const over = sum > c;
+    st.className = 'status ' + (sum === c ? 'ok' : over ? 'bad' : 'part');
+    st.textContent = sum === c ? '✔ תואם' : over ? 'הוזנו ' + sum + ' מתוך ' + c + ' (עודף ' + (sum - c) + ')'
+      : sum ? 'הוזנו ' + sum + ' מתוך ' + c + ', נשארו ' + (c - sum) + ' בלי חלוקה. אפשר לשמור'
+      : 'לא חובה למלא חלוקה. אפשר לשמור גם ככה';
+    if (over) errs.push(1);
   });
   if (cs.length) {
     const total = cs.reduce((a, b) => a + b, 0);
